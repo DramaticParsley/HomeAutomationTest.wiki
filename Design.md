@@ -17,8 +17,8 @@ title: High Level Design Diagram - 1 Way Sensor
         end 
         subgraph maintenance monitor
           id7(Periodic Scheduler) --> id8(Java Application)
-          id8 -.read table.-> id5
-          id8 -.read table.-> id6
+          id5 -.read table.-> id8
+          id6 -.read table.-> id8
           id8 --upon failure trigger--> id9(Failure)
           id9 --> id10(Notification : Slack) 
           id9--update status--> id5
@@ -50,4 +50,25 @@ classDiagram
     +setUpdateTs(timestamp)
   }
 
+
+  class TwoWaySensor {
+    +String updateId
+    +String updateContent
+    +getUpdateId()
+    +setUpdateId(String)
+    +getUpdateContent()
+    +setUpdateContent(String)
+  }
+
+  class TempHumiditySensor {
+    +double temperature
+    +double humidity
+    +getTemperature(double)
+    +getHumidity(double)
+    +setTemperature(double)
+    +setHumidity(double)
+  }
+
+  Sensor<|-- TwoWaySensor
+  TempHumiditySensor <|-- Sensor
 ```
