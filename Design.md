@@ -9,7 +9,7 @@ title: High Level Design Diagram - 1 Way Sensor
         id10(Webhook) --> id11(Channel)
       end
       subgraph Home Automation Pi 
-        id1((Temp Sensor)) -- sends status periodically -->id2(MQTT);
+        id1((Sensor)) -- sends status periodically -->id2(MQTT);
         id2-.Event Trigger Listener.->id3(Custom Script);
       end
       subgraph GCP Bok Bok
@@ -33,8 +33,8 @@ title: High Level Design Diagram - 1 Way Sensor
         end
       end
       subgraph Webpage
-        frontend1(historical graph) --rest--> backend1
-        frontend2(current graph) --rest--> backend2
+        frontend1(historical graph) <--rest api request and response--> backend1
+        frontend2(current graph) <--rest api request and response--> backend2
       end
 ``` 
 ```mermaid
@@ -46,9 +46,10 @@ title: High Level Design Diagram - 2 Way Sensor
           id11(Slack Webhook) --> id12(Monitor Channel)
       end
       subgraph Home Automation Pi 
-        id1((Temp Sensor)) -- sends status periodically -->id2(MQTT);
+        id1((Sensor)) -- publish -->id2(MQTT 1);
         id2-.Event Trigger Listener.->id3(Custom Script);
-        id2 --sensor action request--> id1
+        pi1(Home Automation Webhook) --event trigger --> mqtt2(MQTT 2)
+        mqtt2 --request for action--> id1
       end
       subgraph GCP Bok Bok
         subgraph main job
@@ -65,6 +66,15 @@ title: High Level Design Diagram - 2 Way Sensor
           id9 --update status --> id6 
           id9 --> id11
         end 
+        subgraph Backend
+          backend1(API - historical)-.read.-> id5
+          backend2(API - current) -.read.-> id6
+        end
+      end
+      subgraph Webpage
+        frontend1(historical graph) <--rest api request and response--> backend1
+        frontend2(current graph) <--rest api request and response--> backend2
+        frontend3(Action button) --> pi1
       end
 ``` 
 # Class Diagram
