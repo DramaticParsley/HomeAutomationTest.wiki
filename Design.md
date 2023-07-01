@@ -26,6 +26,12 @@ title: High Level Design Diagram - 1 Way Sensor
 
 # Class Diagram
 
+# Big Query
 ```mermaid
+---
+title: Big Query Class Diagram
+---
+classDiagram
+  Sensor : +string id
 
 ```
