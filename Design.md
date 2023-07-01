@@ -26,7 +26,34 @@ title: High Level Design Diagram - 1 Way Sensor
         end 
       end
 ``` 
-
+```mermaid
+---
+title: High Level Design Diagram - 2 Way Sensor
+---
+  graph TD;
+      subgraph Home Automation Pi 
+        id1((Temp Sensor)) -- sends status periodically -->id2(MQTT);
+        id2-.Event Trigger Listener.->id3(Custom Script);
+        id10(HA Webhook) ----> id2
+        id2 --> id1
+      end
+      subgraph GCP Bok Bok
+        subgraph main job
+          id3--http call-->id4(GCP REST API : Serverless)
+          id4--load--> id5(Long Term Storage : BQ)
+          id4--load--> id6(Frequently Accessed Storage : Firebase)
+        end 
+        subgraph maintenance monitor
+          id7(Periodic Scheduler) --> id8(Java Application)
+          id5 -.read table.-> id8
+          id6 -.read table.-> id8
+          id8 --upon failure trigger--> id9(Failure)
+          id9 --> id10(Notification : Slack) 
+          id9--update status--> id5
+          id9 --update status --> id6 
+        end 
+      end
+``` 
 # Class Diagram
 
 # Big Query
