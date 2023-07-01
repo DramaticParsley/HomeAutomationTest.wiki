@@ -1,6 +1,9 @@
-## High Level Design - 1 Way Sensor
+# High Level Design
 
 ```mermaid
+---
+title: High Level Design Diagram - 1 Way Sensor
+---
   graph TD;
       subgraph Home Automation Pi 
         id1((Temp Sensor)) -- sends status periodically -->id2(MQTT);
@@ -20,3 +23,9 @@
         end 
       end
 ``` 
+
+# Class Diagram
+
+```mermaid
+
+```
