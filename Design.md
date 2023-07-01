@@ -27,6 +27,12 @@ title: High Level Design Diagram - 1 Way Sensor
           id9--update status--> id5
           id9 --update status --> id6 
         end 
+        subgraph dashboard/app/front end
+          dash1(historical data) --> dash2(webpage)
+          dash3(current data) --> dash2
+          dash1 -.-> id5
+          dash3 -.-> id6
+        end
       end
 ``` 
 ```mermaid
