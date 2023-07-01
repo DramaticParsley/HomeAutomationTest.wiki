@@ -31,6 +31,9 @@ title: High Level Design Diagram - 1 Way Sensor
 title: High Level Design Diagram - 2 Way Sensor
 ---
   graph TD;
+      subgraph Slack
+        id10(Notification : Slack)
+      end
       subgraph Home Automation Pi 
         id1((Temp Sensor)) -- sends status periodically -->id2(MQTT);
         id2-.Event Trigger Listener.->id3(Custom Script);
@@ -48,7 +51,7 @@ title: High Level Design Diagram - 2 Way Sensor
           id5 -.read table.-> id8
           id6 -.read table.-> id8
           id8 --upon failure trigger--> id9(Failure)
-          id9 --> id10(Notification : Slack) 
+          id9 --> id10 
           id9--update status--> id5
           id9 --update status --> id6 
         end 
