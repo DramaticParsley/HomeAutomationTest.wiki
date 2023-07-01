@@ -19,7 +19,10 @@ title: High Level Design Diagram - 1 Way Sensor
           id7(Periodic Scheduler) --> id8(Java Application)
           id8 -.read table.-> id5
           id8 -.read table.-> id6
-          id8 --upon failure trigger--> id9(Notification : Slack) 
+          id8 --upon failure trigger--> id9(Failure)
+          id9 --> id10(Notification : Slack) 
+          id9--update status--> id5
+          id9 --update status --> id6 
         end 
       end
 ``` 
@@ -32,6 +35,19 @@ title: High Level Design Diagram - 1 Way Sensor
 title: Big Query Class Diagram
 ---
 classDiagram
-  Sensor : +string id
+  class Sensor {
+    +String id
+    +boolean active
+    +timestamp createTs
+    +timestamp updateTs
+    +getId()
+    +setId(String)
+    +getActive()
+    +setActive(boolean)
+    +getCreateTs()
+    +setCreateTs(timestamp)
+    +getUpdateTs()
+    +setUpdateTs(timestamp)
+  }
 
 ```
