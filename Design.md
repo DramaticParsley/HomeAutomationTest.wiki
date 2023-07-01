@@ -70,5 +70,5 @@ classDiagram
   }
 
   Sensor<|-- TwoWaySensor
-  TempHumiditySensor <|-- Sensor
+  Sensor<|-- TempHumiditySensor 
 ```
