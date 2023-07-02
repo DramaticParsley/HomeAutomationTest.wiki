@@ -23,4 +23,25 @@ classDiagram
   }
 
 
-  class TwoWaySens
+  class TwoWaySensor { 
+    +String updateId 
+    +String updateContent 
+    +getUpdateId() 
+    +setUpdateId(String) 
+    +getUpdateContent() 
+    +setUpdateContent(String) 
+  }
+
+  class TempHumiditySensor { 
+    +double temperature 
+    +double humidity 
+    +getTemperature(double) 
+    +getHumidity(double) 
+    +setTemperature(double) 
+    +setHumidity(double) 
+  }
+
+Sensor<|-- TwoWaySensor 
+Sensor<|-- TempHumiditySensor
+
+```
