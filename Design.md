@@ -52,24 +52,3 @@ title: High Level Design Diagram - 2 Way Sensor
       frontend3(Action button) --> haWebhook
     end
 ``` 
-or {
-    +String updateId
-    +String updateContent
-    +getUpdateId()
-    +setUpdateId(String)
-    +getUpdateContent()
-    +setUpdateContent(String)
-  }
-
-  class TempHumiditySensor {
-    +double temperature
-    +double humidity
-    +getTemperature(double)
-    +getHumidity(double)
-    +setTemperature(double)
-    +setHumidity(double)
-  }
-
-  Sensor<|-- TwoWaySensor
-  Sensor<|-- TempHumiditySensor 
-```
