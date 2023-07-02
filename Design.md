@@ -52,5 +52,7 @@ title: High Level Design Diagram - 2 Way Sensor
       %% Actions
       sql   -.Fetches Data.-> cloudRun1
       sql2  -.Fetches Data.-> cloudRun1
+      cloudRun1 --> mqttRequest
+      mqttResponse --> cloudRun1
     end 
 ``` 
