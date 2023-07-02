@@ -43,6 +43,6 @@ title: High Level Design Diagram - 2 Way Sensor
       mqttResponse  --> sql
       mqttHeartbeat --> sql
       sql           --> timeScheduler1
-      timeSceduler1 --> sql2
+      timeScheduler1--> sql2
     end
 ``` 
