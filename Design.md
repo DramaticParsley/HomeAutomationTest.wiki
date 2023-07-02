@@ -43,25 +43,29 @@ title: High Level Design Diagram - 2 Way Sensor
       cloudRun1(Backend REST API)
     end 
     
-    
+    %% Setup
     nas -.Mounted.-> sqlInflux
-
-    %% communication between sensor + pi + mqtt
     sensor      --> sensorType
     sensorType  --> otherSensor
     otherSensor --> haIntegration
-    haIntegration --> timeSchedulerMqtt
-    timeSchedulerMqtt --> mqttHeartbeat
-    haIntegration --> stateChangeTrigger
-    stateChangeTrigger --> mqttStatus
-      
-    %% Data Storage from MQTT
-    mqttStatus    --> sqlMaria
+
+    %% Status Data Storage
+    haIntegration --Status Change Update--> stateChangeTrigger
+    stateChangeTrigger --Status Change Update--> mqttStatus
+    mqttStatus    --Status Change Update--> sqlMaria
+
+    %% Heartbeat Data Storage
+    mqttHeartbeat --Heartbeat Update--> sqlMaria
+    haIntegration --Heartbeat Update--> timeSchedulerMqtt
+    timeSchedulerMqtt --Heartbeat Update--> mqttHeartbeat
+
+    %% Stream To Data Storage
     mqttRequest   --> sqlMaria
     mqttResponse  --> sqlMaria
-    mqttHeartbeat --> sqlMaria
-    sqlMaria      --> timeSchedulerSql
-    timeSchedulerSql--> sqlInflux
+
+    %% Short to long term storage
+    timeSchedulerSql --> sqlInflux
+    sqlMaria --> timeSchedulerSql
 
     %% Slack notification flow
     slackWebhook --> slackChannel
