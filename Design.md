@@ -26,7 +26,6 @@ title: High Level Design Diagram - 2 Way Sensor
 
       %% Descriptor
       sensorType{Type of Sensor}
-      mqttSensor( Sensor with MQTT)
       otherSensor(Other Sensor)
 
       %% Database
@@ -34,12 +33,11 @@ title: High Level Design Diagram - 2 Way Sensor
 
       %% communication between sensor + pi + mqtt
       sensor --> sensorType
-      sensorType  --> mqttSensor
       sensorType  --> otherSensor
       mqttSensor  --> mqttStatus
       otherSensor --> mqttStatus
-      mqttRequest --> mqttSensor
-      mqttResponse<-- otherSensor
+      mqttRequest --> sensor
+      sensor      --> mqttStatus
       
       %% Data Storage from MQTT
       mqttStatis   --> sql
