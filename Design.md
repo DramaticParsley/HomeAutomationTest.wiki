@@ -16,10 +16,12 @@ title: High Level Design Diagram - 2 Way Sensor
       %% Node List
       %% Object
       sensor((Sensor))
-      mqttStatus(MQTT Status Topic)
-      mqttRequest(MQTT Sensor Request Topic)
-      mqttResponse(MQTT Sensor Response Topic)
-      mqttHeartbeat(MQTT Heartbeat Topic)
+      subgraph MQTT Topics
+        mqttStatus(MQTT Status Topic)
+        mqttRequest(MQTT Sensor Request Topic)
+        mqttResponse(MQTT Sensor Response Topic)
+        mqttHeartbeat(MQTT Heartbeat Topic)
+      end
       timeScheduler1(Cron Trigger)
       script1(Critical or Warning sensor status script)
       haWebhook(Home Automation Webhook)
