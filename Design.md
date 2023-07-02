@@ -30,20 +30,19 @@ title: High Level Design Diagram - 2 Way Sensor
 
       %% Database
       sql[(MariaDb Short Term Storage)]
+      sql2[(Influx DB Medium Term Storage)]
 
       %% communication between sensor + pi + mqtt
-      sensor --> sensorType
+      sensor      --> sensorType
       sensorType  --> otherSensor
-      mqttSensor  --> mqttStatus
       otherSensor --> mqttStatus
-      mqttRequest --> sensor
-      sensor      --> mqttStatus
       
       %% Data Storage from MQTT
-      mqttStatis   --> sql
-      mqttRequest  --> sql
-      mqttResponse --> sql
-      mqttHeartBeat --> sql
-      sql --> timeScheduler1
+      mqttStatus    --> sql
+      mqttRequest   --> sql
+      mqttResponse  --> sql
+      mqttHeartbeat --> sql
+      sql           --> timeScheduler1
+      timeSceduler1 --> sql2
     end
 ``` 
