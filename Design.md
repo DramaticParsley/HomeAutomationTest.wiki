@@ -12,23 +12,32 @@ title: High Level Design Diagram - 2 Way Sensor
       %% Action List
       slackWebhook --> slackChannel
     end
+    subgraph Sensor
+      %% Descriptor
+      sensorType{Type of Sensor}
+      otherSensor(Other Sensor)
+      sensor((Sensor))
+    end
     subgraph Home Automation Pi 
       %% Node List
       %% Object
-      sensor((Sensor))
+      haIntegration(Home Assistant Integration)
       subgraph MQTT Topics
         mqttStatus(MQTT Status Topic)
         mqttRequest(MQTT Sensor Request Topic)
         mqttResponse(MQTT Sensor Response Topic)
         mqttHeartbeat(MQTT Heartbeat Topic)
       end
-      timeScheduler1(Cron Trigger)
+      subgraph Automation Triggers MQTT
+        timeSchedulerMqtt(Cron Trigger)
+        haWebhook(Home Automation Webhook)
+        stateChangeTrigger(Sensor State Change Trigger : Number range, event based, etc)
+      end
+      subgraph Automation Triggers Storage
+        timeSchedulerSql(Cron Trigger)
+      end
       script1(Critical or Warning sensor status script)
-      haWebhook(Home Automation Webhook)
 
-      %% Descriptor
-      sensorType{Type of Sensor}
-      otherSensor(Other Sensor)
 
       %% Database
       sql[(MariaDb Short Term Storage)]
@@ -37,15 +46,19 @@ title: High Level Design Diagram - 2 Way Sensor
       %% communication between sensor + pi + mqtt
       sensor      --> sensorType
       sensorType  --> otherSensor
-      otherSensor --> mqttStatus
+      otherSensor --> haIntegration
+      haIntegration --> timeSchedulerMqtt
+      timeSchedulerMqtt --> mqttHeartbeat
+      haIntegration --> stateChangeTrigger
+      stateChangeTrigger --> mqttStatus
       
       %% Data Storage from MQTT
       mqttStatus    --> sql
       mqttRequest   --> sql
       mqttResponse  --> sql
       mqttHeartbeat --> sql
-      sql           --> timeScheduler1
-      timeScheduler1--> sql2
+      sql           --> timeSchedulerSql
+      timeSchedulerSql--> sql2
     end
     subgraph GCP Bok Bok
       %% Built Services
