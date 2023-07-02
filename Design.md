@@ -6,22 +6,24 @@ title: High Level Design Diagram - 2 Way Sensor
 ---
   flowchart TD
     subgraph Slack
-      %% Node List
       slackWebhook(Slack Webhook)
       slackChannel(Monitor Channel)
-      %% Action List
-      slackWebhook --> slackChannel
+    end
+    subgraph NAS
+      nas(NAS)
     end
     subgraph Sensor
-      %% Descriptor
       sensorType{Type of Sensor}
       otherSensor(Other Sensor)
       sensor((Sensor))
     end
     subgraph Home Automation Pi 
-      %% Node List
-      %% Object
       haIntegration(Home Assistant Integration)
+      script1(Critical or Warning sensor status script)
+      %% Database
+      sqlMaria[(MariaDb Short Term Storage)]
+      sqlInflux[(Influx DB Medium Term Storage)]
+
       subgraph MQTT Topics
         mqttStatus(MQTT Status Topic)
         mqttRequest(MQTT Sensor Request Topic)
@@ -36,38 +38,38 @@ title: High Level Design Diagram - 2 Way Sensor
       subgraph Automation Triggers Storage
         timeSchedulerSql(Cron Trigger)
       end
-      script1(Critical or Warning sensor status script)
-
-
-      %% Database
-      sql[(MariaDb Short Term Storage)]
-      sql2[(Influx DB Medium Term Storage)]
-
-      %% communication between sensor + pi + mqtt
-      sensor      --> sensorType
-      sensorType  --> otherSensor
-      otherSensor --> haIntegration
-      haIntegration --> timeSchedulerMqtt
-      timeSchedulerMqtt --> mqttHeartbeat
-      haIntegration --> stateChangeTrigger
-      stateChangeTrigger --> mqttStatus
-      
-      %% Data Storage from MQTT
-      mqttStatus    --> sql
-      mqttRequest   --> sql
-      mqttResponse  --> sql
-      mqttHeartbeat --> sql
-      sql           --> timeSchedulerSql
-      timeSchedulerSql--> sql2
     end
     subgraph GCP Bok Bok
-      %% Built Services
       cloudRun1(Backend REST API)
-
-      %% Actions
-      sql   -.Fetches Data.-> cloudRun1
-      sql2  -.Fetches Data.-> cloudRun1
-      cloudRun1 --> mqttRequest
-      mqttResponse --> cloudRun1
     end 
+    
+    
+    nas -.Mounted.-> sqlInflux
+
+    %% communication between sensor + pi + mqtt
+    sensor      --> sensorType
+    sensorType  --> otherSensor
+    otherSensor --> haIntegration
+    haIntegration --> timeSchedulerMqtt
+    timeSchedulerMqtt --> mqttHeartbeat
+    haIntegration --> stateChangeTrigger
+    stateChangeTrigger --> mqttStatus
+      
+    %% Data Storage from MQTT
+    mqttStatus    --> sqlMaria
+    mqttRequest   --> sqlMaria
+    mqttResponse  --> sqlMaria
+    mqttHeartbeat --> sqlMaria
+    sqlMaria      --> timeSchedulerSql
+    timeSchedulerSql--> sqlInflux
+
+    %% Slack notification flow
+    slackWebhook --> slackChannel
+
+    %% Storage flows
+    sqlMaria   -.Fetches Data.-> cloudRun1
+    sqlInflux  -.Fetches Data.-> cloudRun1
+    cloudRun1 --Request to Sensor --> haWebhook
+    haWebhook --Request to Sensor --> mqttRequest
+    mqttResponse --> cloudRun1
 ``` 
