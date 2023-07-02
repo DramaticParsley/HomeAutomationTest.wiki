@@ -45,4 +45,12 @@ title: High Level Design Diagram - 2 Way Sensor
       sql           --> timeScheduler1
       timeScheduler1--> sql2
     end
+    subgraph GCP Bok Bok
+      %% Built Services
+      cloudRun1(Backend REST API)
+
+      %% Actions
+      sql   -.Fetches Data.-> cloudRun1
+      sql2  -.Fetches Data.-> cloudRun1
+    end 
 ``` 
