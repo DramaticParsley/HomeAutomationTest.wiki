@@ -4,51 +4,48 @@
 ---
 title: High Level Design Diagram - 2 Way Sensor
 ---
-  graph TD;
+  flowchart TD
     subgraph Slack
-        slackWebhook(Slack Webhook) --> slackChannel(Monitor Channel)
+      %% Node List
+      slackWebhook(Slack Webhook)
+      slackChannel(Monitor Channel)
+      %% Action List
+      slackWebhook --> slackChannel
     end
     subgraph Home Automation Pi 
-	  subgraph 
-		timeScheduler1 (Cron Sceduler) --> nosql[(Influx DB)]
-	  end
-      sensor((Sensor)) -->sensorType{Type of Sensor}
-	  sensorType --> mqttSensor( Sensor with MQTT)
-	  sensorType --> otherSensor(Other Sensor)
-	  mqttSensor --> mqtt1(MQTT Status Topic)
-	  otherSensor --> mqtt1
-	  mqtt2(MQTT Sensor Request) <-->mqttSensor
-	  mqtt2 <--> otherSensor
-	  mqtt2 --> sql[(MariaDb Short Term Storage)]
-	  sql --> timeScheduler1
-	  mqtt1 --> sql
-      mqtt1 -.critical or warning.-> script1(Critical or Warning sensor status script)
-      haWebhook(Home Automation Webhook) --> mqtt2(MQTT 2)
-      mqtt2 <--request for action--> sensor
-    end
-    subgraph GCP Bok Bok
-      subgraph main job
-        id3--http call-->id4(GCP REST API : Serverless)
-        id4--load--> id5(Long Term Storage : BQ)
-        id4--load--> id6(Frequently Accessed Storage : Firebase)
-      end 
-      subgraph maintenance monitor
-        id7(Periodic Scheduler) --> id8(Java Application)
-        id5 -.read table.-> id8
-        id6 -.read table.-> id8
-        id8 --upon failure trigger--> id9(Failure)
-        id9--update status--> id5
-        id9 --update status --> id6 
-        id9 --> id11
-      end 
-      subgraph Backend
-        backend1(API - historical)-.read.-> id5
-        backend2(API - current) -.read.-> id6
-      end
-    end
-    subgraph Webpage
-      frontend1(historical graph) <--rest api request and response--> backend1
-      frontend2(current graph) <--rest api request and response--> backend2
-      frontend3(Action button) --> haWebhook
+      %% Node List
+      %% Object
+      sensor((Sensor))
+      mqttStatus(MQTT Status Topic)
+      mqttRequest(MQTT Sensor Request Topic)
+      mqttResponse(MQTT Sensor Response Topic)
+      mqttHeartbeat(MQTT Heartbeat Topic)
+      timeScheduler1(Cron Trigger)
+      script1(Critical or Warning sensor status script)
+      haWebhook(Home Automation Webhook)
+
+      %% Descriptor
+      sensorType{Type of Sensor}
+      mqttSensor( Sensor with MQTT)
+      otherSensor(Other Sensor)
+
+      %% Database
+      sql[(MariaDb Short Term Storage)]
+
+      %% communication between sensor + pi + mqtt
+      sensor --> sensorType
+      sensorType  --> mqttSensor
+      sensorType  --> otherSensor
+      mqttSensor  --> mqttStatus
+      otherSensor --> mqttStatus
+      mqttRequest --> mqttSensor
+      mqttResponse<-- otherSensor
+      
+      %% Data Storage from MQTT
+      mqttStatis   --> sql
+      mqttRequest  --> sql
+      mqttResponse --> sql
+      mqttHeartBeat --> sql
+      sql --> timeScheduler1
     end
 ``` 
